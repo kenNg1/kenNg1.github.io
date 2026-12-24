@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Johnny Hates Jazz</title>
+<meta name="description" content="Press play: Shattered Dreams, 1987.">
+<link rel="preconnect" href="https://www.youtube-nocookie.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Limelight&family=Jost:wght@400;600&display=swap">
+<style>
+/* ---- Easy things to change: colours ---- */
+:root { --bg:#d8412f; --ink:#1c1210; --paper:#fff3e2; --label:#f6b93b; }
+* { box-sizing:border-box; }
+body { margin:0; min-height:100vh; min-height:100svh; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; gap:28px; padding:28px 20px;
+  background:var(--bg); color:var(--paper); font:17px/1.5 Jost,system-ui,sans-serif; text-align:center; }
+h1 { margin:0; font:400 clamp(40px,12vw,76px)/1 Limelight,Georgia,serif; }
+p { margin:0; }
+#stage { width:min(100%,640px); display:grid; place-items:center; }
+#play { position:relative; width:min(76vw,340px); aspect-ratio:1; padding:0; border:0; border-radius:50%; cursor:pointer;
+  background:
+    radial-gradient(circle,var(--bg) 0 2%,var(--label) 2.4% 24%,transparent 24.4%),
+    repeating-radial-gradient(circle,#1c1210 0 3px,#33241f 3px 5px);
+  box-shadow:0 14px 34px #0006; }
+#play span { position:absolute; inset:0; display:grid; place-items:center; }
+#play svg { width:30%; fill:var(--paper); stroke:var(--ink); stroke-width:3; stroke-linejoin:round; }
+#play:focus-visible { outline:4px solid var(--paper); outline-offset:6px; }
+#play:active { transform:scale(.97); }
+iframe { width:100%; aspect-ratio:16/9; border:0; border-radius:10px; background:#000; }
+a { color:inherit; display:inline-block; padding:10px; }
+</style>
+</head>
+<body>
+<h1>Johnny Hates Jazz</h1>
+<div id="stage">
+  <button id="play" aria-label="Play Shattered Dreams">
+    <span><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M28 14 L84 50 L28 86 Z"/></svg></span>
+  </button>
+</div>
+<p id="hint">Tap the record to play “Shattered Dreams”</p>
+<a id="link">Open in YouTube</a>
+<script>
+{
+  // ---- Easy thing to change: the song. This is the ID in the YouTube link ----
+  const VIDEO_ID = 'ctwqa3QCwMw'; // Shattered Dreams, official video
+
+  document.getElementById('link').href = 'https://www.youtube.com/watch?v=' + VIDEO_ID;
+  // Phones block sound until the visitor taps, so the player loads on tap.
+  document.getElementById('play').addEventListener('click', () => {
+    const f = document.createElement('iframe');
+    f.title = 'Johnny Hates Jazz: Shattered Dreams';
+    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    f.allowFullscreen = true;
+    f.referrerPolicy = 'strict-origin-when-cross-origin';
+    f.src = 'https://www.youtube-nocookie.com/embed/' + VIDEO_ID + '?autoplay=1&playsinline=1&rel=0';
+    document.getElementById('stage').replaceChildren(f);
+    document.getElementById('hint').textContent = 'No sound? Tap play on the video and turn your volume up.';
+  });
+}
+</script>
+</body>
+</html>
