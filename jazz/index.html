@@ -3,59 +3,217 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Johnny Hates Jazz</title>
-<meta name="description" content="Press play: Shattered Dreams, 1987.">
+<title>Press play</title>
+<meta name="description" content="Go on. Press it.">
 <link rel="preconnect" href="https://www.youtube-nocookie.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Limelight&family=Jost:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600&display=swap">
 <style>
 /* ---- Easy things to change: colours ---- */
-:root { --bg:#d8412f; --ink:#1c1210; --paper:#fff3e2; --label:#f6b93b; }
+:root { --bg:#0b7a63; --deep:#064a40; --ink:#0c0f0f; --paper:#fff; --label:#8fe0cc; --gold:#e3c27a; }
 * { box-sizing:border-box; }
 body { margin:0; min-height:100vh; min-height:100svh; display:flex; flex-direction:column;
-  align-items:center; justify-content:center; gap:28px; padding:28px 20px;
-  background:var(--bg); color:var(--paper); font:17px/1.5 Jost,system-ui,sans-serif; text-align:center; }
-h1 { margin:0; font:400 clamp(40px,12vw,76px)/1 Limelight,Georgia,serif; }
+  align-items:center; justify-content:center; gap:20px; padding:24px 20px; overflow-x:hidden;
+  background:radial-gradient(circle at 50% 38%,var(--bg),var(--deep)) var(--deep); color:var(--paper); font:17px/1.5 Archivo,system-ui,sans-serif; text-align:center; }
+/* The reveal. Empty until the record is tapped. */
+#message { display:none; width:min(100%,640px); min-height:320px; place-content:center; justify-items:center; gap:14px; }
+.on #message { display:grid; }
+#message > * { animation:rise .5s both; }
+.line { font:400 clamp(36px,10.6vw,60px)/1.1 Anton,Impact,sans-serif; text-wrap:balance; }
+h1 { margin:0; font:400 clamp(44px,min(16vw,7.6svh),84px)/.94 Anton,Impact,sans-serif; text-transform:uppercase; text-align:right; }
+h1 span { display:block; }
+.when { font-weight:600; font-size:23px; line-height:1.35; color:var(--gold); }
+.joke { font-size:20px; line-height:1.4; min-height:2.8em; max-width:32ch; text-wrap:balance; }
+@keyframes rise { from { opacity:0; transform:translateY(14px); } }
+/* Gold sequins, borrowed from the jacket on the tour poster */
+.sequin { position:fixed; top:-16px; z-index:2; width:10px; height:10px; border-radius:50%; background:var(--gold); pointer-events:none;
+  animation:fall linear both; }
+@keyframes fall { to { transform:translateY(105vh) rotateY(5turn); } }
 p { margin:0; }
 #stage { width:min(100%,640px); display:grid; place-items:center; }
-#play { position:relative; width:min(76vw,340px); aspect-ratio:1; padding:0; border:0; border-radius:50%; cursor:pointer;
+#play { position:relative; width:min(76vw,340px,40svh); aspect-ratio:1; padding:0; border:0; border-radius:50%; cursor:pointer;
   background:
-    radial-gradient(circle,var(--bg) 0 2%,var(--label) 2.4% 24%,transparent 24.4%),
-    repeating-radial-gradient(circle,#1c1210 0 3px,#33241f 3px 5px);
+    radial-gradient(circle,var(--deep) 0 2%,var(--label) 2.4% 23%,var(--gold) 23.4% 24.4%,transparent 24.8%),
+    repeating-radial-gradient(circle,#0c0f0f 0 3px,#232b2a 3px 5px);
   box-shadow:0 14px 34px #0006; }
 #play span { position:absolute; inset:0; display:grid; place-items:center; }
-#play svg { width:30%; fill:var(--paper); stroke:var(--ink); stroke-width:3; stroke-linejoin:round; }
+#play svg { width:30%; fill:var(--ink); }
 #play:focus-visible { outline:4px solid var(--paper); outline-offset:6px; }
 #play:active { transform:scale(.97); }
-iframe { width:100%; aspect-ratio:16/9; border:0; border-radius:10px; background:#000; }
-a { color:inherit; display:inline-block; padding:10px; }
+/* The video sits behind the record in the same grid cell. The iframe is 3x too tall, so YouTube
+   centres the picture and its title and logo land in the cropped-off top and bottom. */
+#play, #video { grid-area:1/1; }
+#play { z-index:1; overflow:hidden; }
+#video { position:relative; width:100%; aspect-ratio:16/9; overflow:hidden; border-radius:10px; background:#000; opacity:0; }
+#video iframe { position:absolute; left:0; top:-100%; width:100%; height:300%; border:0; pointer-events:none; }
+/* One at a time: the record fades out fully, then the video fades in. Pausing hides the video at once. */
+#play { transition:opacity .5s; }
+.playing #play { opacity:0; transition:opacity .7s; }
+.playing #video { transition:opacity 1.4s ease-in .7s; }
+.playing #play:focus-visible { opacity:.35; }
+.playing #video, .plain #video { opacity:1; }
+.playing #video { cursor:pointer; }
+/* The music has started, but the record stays up until YouTube's own pause icon fades. */
+#play::before { content:''; position:absolute; inset:0; border-radius:50%; opacity:0; transition:opacity .25s;
+  background:conic-gradient(#fff0 0 8%,#fff3 14%,#fff0 20% 58%,#fff3 64%,#fff0 70%); }
+.spin #play::before, .playing #play::before { opacity:1; animation:spin 1.8s linear infinite; }
+.spin #play svg, .playing #play svg { opacity:0; }
+@keyframes spin { to { transform:rotate(1turn); } }
+@media (prefers-reduced-motion:reduce) { .spin #play::before, .playing #play::before, #message > * { animation:none; } .sequin { display:none; } }
+/* Fallback: the normal, tappable YouTube player, for ads or a phone that blocks our button. */
+.plain #play { display:none; }
+.plain #video iframe { top:0; height:100%; pointer-events:auto; }
+#hint { font-size:19px; }
+#hint:empty { display:none; }
 </style>
 </head>
 <body>
-<h1>Johnny Hates Jazz</h1>
 <div id="stage">
-  <button id="play" aria-label="Play Shattered Dreams">
+  <button id="play" aria-label="Play">
     <span><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M28 14 L84 50 L28 86 Z"/></svg></span>
   </button>
+  <div id="video"><div id="player"></div></div>
 </div>
-<p id="hint">Tap the record to play “Shattered Dreams”</p>
-<a id="link">Open in YouTube</a>
+<div id="message" aria-live="polite"></div>
+<p id="hint">Go on, Mum. Press it.</p>
 <script>
 {
-  // ---- Easy thing to change: the song. This is the ID in the YouTube link ----
+  // ---- Easy thing to change: the song. This is the ID in the video's YouTube address ----
   const VIDEO_ID = 'ctwqa3QCwMw'; // Shattered Dreams, official video
 
-  document.getElementById('link').href = 'https://www.youtube.com/watch?v=' + VIDEO_ID;
-  // Phones block sound until the visitor taps, so the player loads on tap.
-  document.getElementById('play').addEventListener('click', () => {
-    const f = document.createElement('iframe');
-    f.title = 'Johnny Hates Jazz: Shattered Dreams';
-    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
-    f.allowFullscreen = true;
-    f.referrerPolicy = 'strict-origin-when-cross-origin';
-    f.src = 'https://www.youtube-nocookie.com/embed/' + VIDEO_ID + '?autoplay=1&playsinline=1&rel=0';
-    document.getElementById('stage').replaceChildren(f);
-    document.getElementById('hint').textContent = 'No sound? Tap play on the video and turn your volume up.';
+  // ---- Easy things to change: the script ----
+  const WHEN = '29 November 2027';
+  const WHERE = 'London. Chelsea, no less.';
+  const INTRO = [ // [words, seconds on screen]
+    ['Mum.', 2],
+    ['Recognise this one?', 3],
+    ['Stop singing. This is important.', 3.5],
+    ['You’re going to see them. Live. In person. With your actual eyes.', 5]
+  ];
+  const JOKES = [ // these take turns under the date
+    'Chelsea the place, not the football. Nobody will make you watch football.',
+    'It’s the Shattered Dreams tour. Yours are fine. You’re going.',
+    'They’re celebrating 40 years. Nobody is to do the maths.',
+    'Expect very little jazz. Johnny has been quite clear about it.',
+    'It’s Chelsea, so practise saying “darling” to strangers.',
+    'Dancing is encouraged, subject to approval from your knees.',
+    'You have until 2027 to learn the second verse.'
+  ];
+  const JOKE_SECONDS = 6;
+
+  const COVER_MS = 4500; // how long the record hides YouTube's pause icon after each start
+
+  const $ = id => document.getElementById(id);
+  const stage = $('stage'), play = $('play'), hint = $('hint');
+  let player, ready = false, wanted = false, timer;
+
+  // mode is '' (record showing), 'spin' (music on, video still covered), 'playing' (clean video) or 'plain' (normal YouTube player)
+  function show(mode) {
+    stage.className = mode;
+    play.setAttribute('aria-label', mode === 'playing' || mode === 'spin' ? 'Pause' : 'Play');
+    hint.textContent = mode === 'plain' ? 'Tap play on the video and turn your volume up.' : '';
+    if (!mode) { clearTimeout(scriptTimer); telling = false; }
+    else if (!telling) { telling = true; tell(); } // the script pauses with the music
+  }
+
+  // ---- The reveal: intro lines one by one, then the date with jokes taking turns ----
+  let step = 0, scriptTimer, telling = false;
+  const message = $('message');
+  function el(tag, cls, text) {
+    const n = document.createElement(tag);
+    n.className = cls;
+    n.textContent = text;
+    return n;
+  }
+  function tell() {
+    clearTimeout(scriptTimer);
+    document.body.classList.add('on');
+    let seconds = JOKE_SECONDS;
+    if (step < INTRO.length) {
+      message.replaceChildren(el('p', 'line', INTRO[step][0]));
+      seconds = INTRO[step][1];
+    } else {
+      const joke = el('p', 'joke', JOKES[(step - INTRO.length) % JOKES.length]);
+      const old = message.querySelector('.joke');
+      if (old) old.replaceWith(joke);
+      else {
+        const title = el('h1', '', '');
+        title.append(...['Johnny ', 'Hates ', 'Jazz'].map(w => el('span', '', w)));
+        const when = el('p', 'when', WHEN);
+        when.append(document.createElement('br'), WHERE);
+        message.replaceChildren(title, when, joke);
+        sequins();
+      }
+    }
+    scriptTimer = setTimeout(() => { step++; tell(); }, seconds * 1000);
+  }
+  function sequins() {
+    for (let i = 0; i < 45; i++) {
+      const s = el('i', 'sequin', '');
+      s.style.left = Math.random() * 100 + 'vw';
+      s.style.animationDuration = 2.5 + Math.random() * 2.5 + 's';
+      s.style.animationDelay = Math.random() * 1.2 + 's';
+      s.onanimationend = () => s.remove();
+      document.body.append(s);
+    }
+  }
+
+  // Phones block sound until the visitor taps, so nothing plays before this.
+  function start() {
+    wanted = true;
+    hint.textContent = 'Loading…';
+    if (ready) player.playVideo();
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      if (ready) show('plain');
+      else { show('spin'); hint.textContent = 'The music did not load. Refresh the page to try again.'; }
+    }, 5000);
+  }
+
+  function stop() {
+    wanted = false;
+    clearTimeout(timer);
+    show(''); // cover the video first, so YouTube's pause screen is never seen
+    if (ready) player.pauseVideo();
+  }
+
+  stage.addEventListener('click', e => {
+    if (stage.className === 'playing') stop();
+    else if (!e.target.closest('#play')) return;
+    else if (stage.className === 'spin') stop();
+    else if (stage.className === '') start();
   });
+
+  window.onYouTubeIframeAPIReady = () => {
+    player = new YT.Player('player', {
+      host: 'https://www.youtube-nocookie.com',
+      videoId: VIDEO_ID,
+      playerVars: { controls:0, disablekb:1, fs:0, iv_load_policy:3, playsinline:1, rel:0 },
+      events: {
+        onReady() {
+          ready = true;
+          player.getIframe().tabIndex = -1;
+          if (wanted) player.playVideo();
+        },
+        onStateChange({ data }) {
+          if (data === YT.PlayerState.PLAYING && wanted && !['spin', 'playing'].includes(stage.className)) {
+            clearTimeout(timer);
+            show('spin');
+            timer = setTimeout(show, COVER_MS, 'playing');
+          }
+          if (data === YT.PlayerState.ENDED) { wanted = false; clearTimeout(timer); show(''); }
+        },
+        onError() {
+          wanted = false;
+          clearTimeout(timer);
+          show('spin');
+          hint.textContent = 'The video can’t play here, but the news still stands.';
+        }
+      }
+    });
+  };
+  const api = document.createElement('script');
+  api.src = 'https://www.youtube.com/iframe_api';
+  document.head.append(api);
 }
 </script>
 </body>
