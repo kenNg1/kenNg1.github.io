@@ -3,6 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+// Christmas TV: tell the Mac at home that this card was scanned. Delete this script to go back to using this page.
+// Adding ?here to the address skips the jump. ?tv is the version the TV shows.
+if (!location.search) location.replace('http://192.168.0.231:8020/scan/mum');
+</script>
 <title>Press play</title>
 <meta name="description" content="Go on. Press it.">
 <link rel="preconnect" href="https://www.youtube-nocookie.com">
@@ -184,7 +189,7 @@ p { margin:0; }
 
   window.onYouTubeIframeAPIReady = () => {
     player = new YT.Player('player', {
-      host: 'https://www.youtube-nocookie.com',
+      host: location.search.startsWith('?tv') ? 'https://www.youtube.com' : 'https://www.youtube-nocookie.com', // the TV can use a signed-in account
       videoId: VIDEO_ID,
       playerVars: { controls:0, disablekb:1, fs:0, iv_load_policy:3, playsinline:1, rel:0 },
       events: {
@@ -213,6 +218,12 @@ p { margin:0; }
   const api = document.createElement('script');
   api.src = 'https://www.youtube.com/iframe_api';
   document.head.append(api);
+  if (location.search.startsWith('?tv')) { // on the TV: scale up to fill the screen, and start by itself
+    const fit = () => { const z = Math.max(1, innerHeight / 800); document.body.style.zoom = z; document.body.style.minHeight = innerHeight / z + 'px'; };
+    fit();
+    onresize = fit;
+    start();
+  }
 }
 </script>
 </body>
