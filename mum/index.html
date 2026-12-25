@@ -189,7 +189,7 @@ p { margin:0; }
 
   window.onYouTubeIframeAPIReady = () => {
     player = new YT.Player('player', {
-      host: location.search.startsWith('?tv') ? 'https://www.youtube.com' : 'https://www.youtube-nocookie.com', // the TV can use a signed-in account
+      host: 'https://www.youtube-nocookie.com',
       videoId: VIDEO_ID,
       playerVars: { controls:0, disablekb:1, fs:0, iv_load_policy:3, playsinline:1, rel:0 },
       events: {
