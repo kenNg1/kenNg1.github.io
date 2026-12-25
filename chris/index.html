@@ -33,6 +33,9 @@ h1 span { display:block; }
 #hint { min-height:1.5em; }
 #sound { position:absolute; top:0; left:50%; width:200px; height:200px; translate:-50%; opacity:0; pointer-events:none; }
 #sound iframe { width:100%; height:100%; border:0; }
+/* Until the first tap: only the bird shows, and the page cannot scroll. */
+.locked, .locked body { height:100svh; min-height:0; overflow:hidden; overscroll-behavior:none; touch-action:none; cursor:pointer; }
+.locked body > :not(#stage) { visibility:hidden; }
 /* Confetti */
 .sequin { position:fixed; top:-16px; z-index:2; width:10px; height:10px; border-radius:50%; background:var(--gold); pointer-events:none; animation:fall linear both; }
 @keyframes fall { to { transform:translateY(105vh) rotateY(5turn); } }
@@ -58,7 +61,7 @@ h2 em { font-style:normal; color:#c8102e; }
   </button>
   <div id="sound" aria-hidden="true"><div id="player"></div></div>
 </div>
-<p id="hint" aria-live="polite">Tap anywhere for music. Volume up.</p>
+<p id="hint" aria-live="polite"></p>
 <h1><span>You &amp; me </span><span>at Anfield</span></h1>
 <p class="when">Stadium tour + museum, for two<br>You pick the day. Before 28&nbsp;November&nbsp;2027.</p>
 <img class="photo" src="tunnel.jpg" alt="The two of us touching the This Is Anfield sign above the tunnel">
@@ -75,6 +78,11 @@ h2 em { font-style:normal; color:#c8102e; }
 {
   // ---- Easy things to change: the song (the ID in its YouTube address) and the lists ----
   const VIDEO_ID = 'OV5_LQArLa0'; // You’ll Never Walk Alone, Gerry & The Pacemakers
+  // Locked until the first tap. Always open at the top, even after a refresh.
+  const root = document.documentElement;
+  history.scrollRestoration = 'manual';
+  scrollTo(0, 0);
+  root.classList.add('locked');
   const SHRINK_SECONDS = 15; // how long the bird takes to shrink
   const CUPS = [
     ['2012', 'League Cup'], ['2019', 'Champions League'], ['2019', 'Super Cup'], ['2019', 'Club World Cup'], ['2020', 'Premier League'],
@@ -136,7 +144,7 @@ h2 em { font-style:normal; color:#c8102e; }
   function giveUp() { moving = false; size(shrunk = 1); } // no music: still show the page
 
   // ---- The music. Phones block sound until a tap, so the first tap anywhere starts it. ----
-  let player, ready = false, wanted = false, tapped = false, timer;
+  let player, ready = false, wanted = false, tapped = false, failed = false, timer;
   function draw(on, words) {
     bird(on);
     $('play').setAttribute('aria-label', on ? 'Pause music' : 'Play music');
@@ -144,10 +152,10 @@ h2 em { font-style:normal; color:#c8102e; }
   }
   function start() {
     wanted = true;
-    draw(false, 'Loading…');
+    draw(true, ''); // the bird starts shrinking at once, even if YouTube is slow
     if (ready) player.playVideo();
     clearTimeout(timer);
-    timer = setTimeout(() => { wanted = false; draw(false, 'No sound yet? Tap the bird.'); }, 10000);
+    timer = setTimeout(() => { $('hint').textContent = 'The song is on its way…'; }, 3000);
   }
   function stop() {
     wanted = false;
@@ -156,6 +164,8 @@ h2 em { font-style:normal; color:#c8102e; }
     draw(false, '');
   }
   document.addEventListener('click', e => {
+    root.classList.remove('locked');
+    if (failed) return giveUp();
     if (e.target.closest('#play')) wanted ? stop() : start();
     else if (!tapped) start();
     tapped = true;
@@ -175,13 +185,25 @@ h2 em { font-style:normal; color:#c8102e; }
           if (data === YT.PlayerState.PLAYING) { clearTimeout(timer); wanted = true; draw(true, 'You’ll Never Walk Alone'); }
           if (data === YT.PlayerState.ENDED) { wanted = false; draw(false, ''); }
         },
-        onError() { giveUp(); wanted = false; clearTimeout(timer); draw(false, 'The music can’t play here. Sing it yourself.'); }
+        onError() { failed = true; if (tapped) giveUp(); wanted = false; clearTimeout(timer); draw(false, 'The music can’t play here. Sing it yourself.'); }
       }
     });
   };
-  const api = document.createElement('script');
-  api.src = 'https://www.youtube.com/iframe_api';
-  document.head.append(api);
+  function youtube() {
+    const api = document.createElement('script');
+    api.src = 'https://www.youtube.com/iframe_api';
+    document.head.append(api);
+  }
+
+  // At home, move on to the fast copy on the home computer. If it has not answered in 2 seconds, stay here
+  // and use YouTube. When the home copy is switched off for good, set HOME to ''.
+  const HOME = '';
+  const cameBack = performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+  if (!HOME || cameBack) youtube();
+  else addEventListener('load', () => {
+    location.href = HOME;
+    setTimeout(() => { window.stop(); youtube(); }, 2000);
+  });
 }
 </script>
 </body>
