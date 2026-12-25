@@ -3,25 +3,186 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Coming soon</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo&display=swap">
+<title>Merry Christmas, Chris</title>
+<meta name="description" content="Go on. Open it.">
+<link rel="preconnect" href="https://www.youtube-nocookie.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600&display=swap">
 <style>
-:root { --bg:#0b7a63; --deep:#064a40; --ink:#0c0f0f; --paper:#fff; --label:#8fe0cc; --gold:#e3c27a; }
+/* ---- Easy things to change: colours ---- */
+:root { --bg:#c8102e; --deep:#6d0717; --ink:#14090a; --paper:#fff; --label:#f6eb61; --gold:#ffe98a; }
 * { box-sizing:border-box; }
-body { margin:0; min-height:100vh; min-height:100svh; display:flex; flex-direction:column; align-items:center; justify-content:center;
-  gap:24px; padding:24px 20px; text-align:center; color:var(--paper); font:20px/1.4 Archivo,system-ui,sans-serif;
-  background:radial-gradient(circle at 50% 38%,var(--bg),var(--deep)) var(--deep); }
-.record { width:min(76vw,340px,40svh); aspect-ratio:1; border-radius:50%; box-shadow:0 14px 34px #0006;
-  background:
-    radial-gradient(circle,var(--deep) 0 2%,var(--label) 2.4% 23%,var(--gold) 23.4% 24.4%,transparent 24.8%),
-    repeating-radial-gradient(circle,#0c0f0f 0 3px,#232b2a 3px 5px); }
-h1 { margin:0; font:400 clamp(36px,10.6vw,60px)/1.1 Anton,Impact,sans-serif; }
+body { margin:0; min-height:100vh; min-height:100svh; display:flex; flex-direction:column; align-items:center; gap:14px; padding:20px 20px 32px;
+  overflow-x:hidden; background:radial-gradient(circle at 50% 300px,var(--bg),var(--deep) 1100px) var(--deep); color:var(--paper);
+  font:17px/1.5 Archivo,system-ui,sans-serif; text-align:center; }
 p { margin:0; }
+h1 { margin:0; font:400 clamp(44px,min(17vw,10svh),92px)/.98 Anton,Impact,sans-serif; text-transform:uppercase; }
+h1 span { display:block; }
+.when { font-weight:600; font-size:20px; line-height:1.35; color:var(--gold); }
+/* Framed like the poster on the voucher */
+.photo { width:min(84vw,440px,48svh); aspect-ratio:4/5; object-fit:cover; margin:8px 0; border:7px solid var(--paper); box-shadow:0 14px 30px #0007; rotate:-2deg; }
+.caption { font-size:15px; }
+.merry { font:400 30px/1.2 Anton,Impact,sans-serif; margin-bottom:14px; }
+/* The record plays and pauses the music. YouTube's player supplies the sound and sits unseen behind it. */
+/* The bird opens huge and centred. --big goes from 1 to 0 as the music plays, ending at the old record's size. */
+#stage { --big:1; position:relative; display:grid; place-items:center; width:100%; height:calc(104px + (100svh - 184px)*var(--big)); }
+#play { z-index:1; position:relative; height:calc(104px + (min(74svh,126vw) - 104px)*var(--big)); padding:0; border:0; background:none; cursor:pointer;
+  transition:opacity .3s; -webkit-tap-highlight-color:transparent; }
+#play img { display:block; height:100%; width:auto; filter:drop-shadow(0 8px 14px #0004); }
+.paused #play { opacity:.5; }
+#play:focus-visible { outline:3px solid var(--paper); outline-offset:6px; border-radius:8px; }
+#hint { min-height:1.5em; }
+#sound { position:absolute; top:0; left:50%; width:200px; height:200px; translate:-50%; opacity:0; pointer-events:none; }
+#sound iframe { width:100%; height:100%; border:0; }
+/* Confetti */
+.sequin { position:fixed; top:-16px; z-index:2; width:10px; height:10px; border-radius:50%; background:var(--gold); pointer-events:none; animation:fall linear both; }
+@keyframes fall { to { transform:translateY(105vh) rotateY(5turn); } }
+@media (prefers-reduced-motion:reduce) { .sequin { display:none; } }
+/* The voucher's lower half */
+#day { width:min(100%,560px); padding:22px 20px 26px; border-radius:14px; background:#f6efe3; color:#1c1614; text-align:left; }
+h2 { margin:0 0 12px; font:400 clamp(21px,6.3vw,28px)/1.1 Anton,Impact,sans-serif; text-transform:uppercase; }
+h2 em { font-style:normal; color:#c8102e; }
+#cups { display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:8px; margin:0 0 28px; padding:0; list-style:none; }
+#cups li { padding:7px 11px 9px; border:2px solid #c8102e; border-radius:9px; background:#fff; font-size:15px; line-height:1.25; }
+#cups b { display:block; font:400 21px/1.2 Anton,Impact,sans-serif; color:#c8102e; }
+#day label { display:flex; align-items:center; gap:12px; min-height:46px; cursor:pointer; line-height:1.3; }
+#day input { flex:none; width:24px; height:24px; margin:0; accent-color:#c8102e; }
+#day input:checked + span { text-decoration:line-through; text-decoration-color:#c8102e; text-decoration-thickness:2px; }
+#jota { margin-top:20px; padding-top:14px; border-top:2px solid #c8102e; }
+#jota b { font:400 21px/1.2 Anton,Impact,sans-serif; color:#c8102e; text-transform:uppercase; margin-right:8px; }
 </style>
 </head>
 <body>
-<div class="record"></div>
-<h1>Not yet, Chris.</h1>
-<p>Something is coming. Check back soon.</p>
+<div id="stage">
+  <button id="play" aria-label="Play music">
+    <img src="bird.png" width="796" height="1212" alt="">
+  </button>
+  <div id="sound" aria-hidden="true"><div id="player"></div></div>
+</div>
+<p id="hint" aria-live="polite">Tap anywhere for music. Volume up.</p>
+<h1><span>You &amp; me </span><span>at Anfield</span></h1>
+<p class="when">Stadium tour + museum, for two<br>You pick the day. Before 28&nbsp;November&nbsp;2027.</p>
+<img class="photo" src="tunnel.jpg" alt="The two of us touching the This Is Anfield sign above the tunnel">
+<p class="caption">Artist’s impression. Real one to follow.</p>
+<p class="merry">Merry Christmas, Red.</p>
+<section id="day">
+  <h2>Your trophy cabinet <em>since 2011</em></h2>
+  <ul id="cups"></ul>
+  <h2>On the day, tick them off</h2>
+  <div id="ticks"></div>
+  <p id="jota"><b>Forever 20</b>For Diogo Jota.</p>
+</section>
+<script>
+{
+  // ---- Easy things to change: the song (the ID in its YouTube address) and the lists ----
+  const VIDEO_ID = 'OV5_LQArLa0'; // You’ll Never Walk Alone, Gerry & The Pacemakers
+  const SHRINK_SECONDS = 15; // how long the bird takes to shrink
+  const CUPS = [
+    ['2012', 'League Cup'], ['2019', 'Champions League'], ['2019', 'Super Cup'], ['2019', 'Club World Cup'], ['2020', 'Premier League'],
+    ['2022', 'League Cup'], ['2022', 'FA Cup'], ['2022', 'Community Shield'], ['2024', 'League Cup'], ['2025', 'Premier League']
+  ];
+  const TICKS = ['Touch the This Is Anfield sign', 'Walk down the tunnel', 'Home and away dressing rooms',
+    'Your post-match press conference', 'The skyline from the Main Stand', 'All six European Cups in the museum'];
+
+  const $ = id => document.getElementById(id);
+  function el(tag, cls, text) {
+    const n = document.createElement(tag);
+    n.className = cls;
+    n.textContent = text;
+    return n;
+  }
+  for (const [year, cup] of CUPS) {
+    const li = el('li', '', '');
+    li.append(el('b', '', year), cup);
+    $('cups').append(li);
+  }
+  // Ticks are remembered on this phone only.
+  let ticked = [];
+  try { ticked = JSON.parse(localStorage.getItem('anfield')) || []; } catch {}
+  TICKS.forEach((words, i) => {
+    const label = el('label', '', ''), box = el('input', '', '');
+    box.type = 'checkbox';
+    box.checked = !!ticked[i];
+    box.onchange = () => { ticked[i] = box.checked; try { localStorage.setItem('anfield', JSON.stringify(ticked)); } catch {} };
+    label.append(box, el('span', '', words));
+    $('ticks').append(label);
+  });
+  function confetti() {
+    for (let i = 0; i < 45; i++) {
+      const s = el('i', 'sequin', '');
+      s.style.left = Math.random() * 100 + 'vw';
+      s.style.animationDuration = 2.5 + Math.random() * 2.5 + 's';
+      s.style.animationDelay = Math.random() * 1.2 + 's';
+      s.onanimationend = () => s.remove();
+      document.body.append(s);
+    }
+  }
+
+  // ---- The bird shrinks while the music plays, and waits when it is paused ----
+  let shrunk = 0, last = 0, moving = false, begun = false;
+  function size(p) { $('stage').style.setProperty('--big', (1 + Math.cos(Math.PI * p)) / 2); }
+  function shrink(now) {
+    if (!moving) return;
+    shrunk = Math.min(1, shrunk + (now - last) / 1000 / SHRINK_SECONDS);
+    last = now;
+    size(shrunk);
+    if (shrunk < 1) requestAnimationFrame(shrink);
+  }
+  function bird(on) {
+    if (on && !begun) { begun = true; confetti(); if (matchMedia('(prefers-reduced-motion:reduce)').matches) size(shrunk = 1); }
+    $('stage').className = on ? 'on' : begun ? 'paused' : '';
+    if (on && !moving && shrunk < 1) { last = performance.now(); requestAnimationFrame(shrink); }
+    moving = on;
+  }
+  function giveUp() { moving = false; size(shrunk = 1); } // no music: still show the page
+
+  // ---- The music. Phones block sound until a tap, so the first tap anywhere starts it. ----
+  let player, ready = false, wanted = false, tapped = false, timer;
+  function draw(on, words) {
+    bird(on);
+    $('play').setAttribute('aria-label', on ? 'Pause music' : 'Play music');
+    $('hint').textContent = words;
+  }
+  function start() {
+    wanted = true;
+    draw(false, 'Loading…');
+    if (ready) player.playVideo();
+    clearTimeout(timer);
+    timer = setTimeout(() => { wanted = false; draw(false, 'No sound yet? Tap the bird.'); }, 10000);
+  }
+  function stop() {
+    wanted = false;
+    clearTimeout(timer);
+    if (ready) player.pauseVideo();
+    draw(false, '');
+  }
+  document.addEventListener('click', e => {
+    if (e.target.closest('#play')) wanted ? stop() : start();
+    else if (!tapped) start();
+    tapped = true;
+  });
+  window.onYouTubeIframeAPIReady = () => {
+    player = new YT.Player('player', {
+      host: 'https://www.youtube-nocookie.com',
+      videoId: VIDEO_ID,
+      playerVars: { controls:0, disablekb:1, fs:0, iv_load_policy:3, playsinline:1, rel:0 },
+      events: {
+        onReady() {
+          ready = true;
+          player.getIframe().tabIndex = -1;
+          if (wanted) player.playVideo();
+        },
+        onStateChange({ data }) {
+          if (data === YT.PlayerState.PLAYING) { clearTimeout(timer); wanted = true; draw(true, 'You’ll Never Walk Alone'); }
+          if (data === YT.PlayerState.ENDED) { wanted = false; draw(false, ''); }
+        },
+        onError() { giveUp(); wanted = false; clearTimeout(timer); draw(false, 'The music can’t play here. Sing it yourself.'); }
+      }
+    });
+  };
+  const api = document.createElement('script');
+  api.src = 'https://www.youtube.com/iframe_api';
+  document.head.append(api);
+}
+</script>
 </body>
 </html>
