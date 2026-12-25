@@ -189,7 +189,7 @@ p { margin:0; }
 
   window.onYouTubeIframeAPIReady = () => {
     player = new YT.Player('player', {
-      host: 'https://www.youtube-nocookie.com',
+      host: location.search.startsWith('?tv&premium') ? 'https://www.youtube.com' : 'https://www.youtube-nocookie.com', // ordinary address: can see a signed-in Premium account
       videoId: VIDEO_ID,
       playerVars: { controls:0, disablekb:1, fs:0, iv_load_policy:3, playsinline:1, rel:0 },
       events: {
