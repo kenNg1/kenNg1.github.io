@@ -2,26 +2,154 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Coming soon</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo&display=swap">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Merry Christmas, Dad</title>
+<meta name="description" content="Go on. Tap it.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600&display=swap">
 <style>
-:root { --bg:#0b7a63; --deep:#064a40; --ink:#0c0f0f; --paper:#fff; --label:#8fe0cc; --gold:#e3c27a; }
+/* ---- Easy things to change: colours (from Dad's QR card) ---- */
+:root { --bg:#7a1c26; --deep:#4a0f17; --paper:#fff; --gold:#ecd29f; }
 * { box-sizing:border-box; }
-body { margin:0; min-height:100vh; min-height:100svh; display:flex; flex-direction:column; align-items:center; justify-content:center;
-  gap:24px; padding:24px 20px; text-align:center; color:var(--paper); font:20px/1.4 Archivo,system-ui,sans-serif;
-  background:radial-gradient(circle at 50% 38%,var(--bg),var(--deep)) var(--deep); }
-.record { width:min(76vw,340px,40svh); aspect-ratio:1; border-radius:50%; box-shadow:0 14px 34px #0006;
-  background:
-    radial-gradient(circle,var(--deep) 0 2%,var(--label) 2.4% 23%,var(--gold) 23.4% 24.4%,transparent 24.8%),
-    repeating-radial-gradient(circle,#0c0f0f 0 3px,#232b2a 3px 5px); }
-h1 { margin:0; font:400 clamp(36px,10.6vw,60px)/1.1 Anton,Impact,sans-serif; }
-p { margin:0; }
+body { margin:0; background:var(--deep); color:var(--paper); font:18px/1.45 Archivo,system-ui,sans-serif; text-align:center; }
+p, h1, h2 { margin:0; }
+/* The flight fills a phone, and sits in a phone-shaped column on anything wider */
+#flight { position:relative; width:min(100%,62vh); width:min(100%,62svh); height:100vh; height:100svh; margin:0 auto; overflow:hidden; background:#26331f; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+#film { display:block; width:100%; height:100%; object-fit:cover; }
+/* Photos of the hall, faded in over the map on arrival. The second lies on top of the first. */
+.photo { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0; transition:opacity 1.8s ease-in-out; pointer-events:none; }
+#spa2 { transition-duration:.8s; } /* quicker fade for the swaps */
+.photo.in { opacity:1; }
+#flight::after { content:''; position:absolute; inset:0; pointer-events:none; background:linear-gradient(#0000 38%,#2a060bd9 82%,#2a060bf2); }
+#words { position:absolute; z-index:1; left:0; right:0; bottom:0; height:min(46svh,390px); padding:0 22px 52px; display:grid; place-content:center; justify-items:center; gap:12px; text-shadow:0 2px 12px #000a; pointer-events:none; }
+#words > * { animation:rise .5s both; }
+@keyframes rise { from { opacity:0; transform:translateY(14px); } }
+.line { font:400 clamp(32px,9.4vw,48px)/1.12 Anton,Impact,sans-serif; text-wrap:balance; }
+h1 { font:400 clamp(48px,min(16vw,9svh),80px)/.96 Anton,Impact,sans-serif; text-transform:uppercase; }
+h1 span { display:block; }
+.when { font-weight:600; font-size:20px; line-height:1.35; color:var(--gold); }
+#go { position:absolute; z-index:2; left:50%; top:36%; width:112px; height:112px; margin:-56px 0 0 -56px; border:3px solid var(--gold); border-radius:50%; background:#7a1c26e6; cursor:pointer; box-shadow:0 10px 30px #0008; }
+#go svg { display:block; width:46%; margin:auto; fill:var(--paper); }
+#go:focus-visible { outline:4px solid var(--paper); outline-offset:5px; }
+.playing #go, .done #go { opacity:0; pointer-events:none; }
+.playing #go:focus-visible { opacity:1; }
+#credit { position:absolute; z-index:1; right:8px; bottom:6px; left:8px; font-size:10px; opacity:.75; text-align:right; transition:opacity 1.8s; }
+.arrived #credit { opacity:0; }
+/* What's in the package */
+#pack { display:none; max-width:560px; margin:0 auto; padding:34px 24px 44px; text-align:left; }
+.shown #pack { display:block; }
+h2 { font:400 30px/1.1 Anton,Impact,sans-serif; text-transform:uppercase; color:var(--gold); margin-bottom:12px; }
+ul { margin:0 0 30px; padding:0; list-style:none; }
+li { padding:10px 0; border-bottom:1px solid #ecd29f44; }
+#pack a { color:var(--gold); }
+.merry { margin-top:34px; font:400 32px/1.2 Anton,Impact,sans-serif; text-align:center; }
+.sequin { position:fixed; top:-16px; z-index:3; width:10px; height:10px; border-radius:50%; background:var(--gold); pointer-events:none; animation:fall linear both; }
+@keyframes fall { to { transform:translateY(105vh) rotateY(5turn); } }
+@media (prefers-reduced-motion:reduce) { .sequin { display:none; } #words > * { animation:none; } }
 </style>
 </head>
 <body>
-<div class="record"></div>
-<h1>Not yet, Dad.</h1>
-<p>Something is coming. Check back soon.</p>
+<div id="flight">
+  <video id="film" src="flight.mp4" poster="start.jpg" muted playsinline preload="auto" aria-label="A flight over the map from home to Hoar Cross Hall"></video>
+  <img class="photo" id="spa1" src="spa-1.webp" alt="" style="object-position:46% 50%">
+  <img class="photo" id="spa2" src="spa-2.webp" alt="">
+  <button id="go" aria-label="Play"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M28 14 L84 50 L28 86 Z"/></svg></button>
+  <div id="words" aria-live="polite"></div>
+  <p id="credit">Imagery: Esri, Maxar, Earthstar Geographics, and the GIS User Community. Route © OpenStreetMap contributors</p>
+</div>
+<section id="pack">
+  <h2>What you’re getting</h2>
+  <ul>
+    <li>A night in a double Comfy Suite, Monday to Thursday</li>
+    <li>Three-course dinner</li>
+    <li>Three-course lunch</li>
+    <li>Breakfast</li>
+    <li>Full use of the leisure facilities on the day you leave</li>
+    <li>Towels and robes to borrow</li>
+    <li>Check in from 4pm</li>
+  </ul>
+  <h2>What you need to do</h2>
+  <p>Activate your voucher at <a href="https://www.spaseekers.com/activate">spaseekers.com/activate</a>, then go before the expiry date.</p>
+  <p class="merry">Merry Christmas, Dad.</p>
+</section>
+<script>
+{
+  // ---- Easy thing to change: the audio. Put the file next to this one and write its name here, like 'song.mp3' ----
+  const SONG = 'dad-song.mp3';
+
+  // ---- Easy things to change: the script. [second of the flight, words] ----
+  const LINES = [
+    [0.4, 'Dad.'],
+    [2.6, 'Recognise this place?'],
+    [5.9, 'Say goodbye to it. You’re going away.'],
+    [10.3, 'Don’t bring home-\u2060made burgers.'],
+    [14.9, 'Breathe in.'],
+    [17.7, 'And out. No, all the way out.'],
+    [21.4, 'Pack your trunks.'],
+    [24.7, 'Nearly there…']
+  ];
+  const REVEAL = 28; // the hall is in view
+  const PHOTO = 30.4; // the first photo fades in over the map
+  const PHOTO_SECONDS = 2; // then the two photos take turns
+
+  const $ = id => document.getElementById(id);
+  const flight = $('flight'), film = $('film'), words = $('words');
+  const song = SONG ? new Audio(SONG) : null;
+  if (song) song.preload = 'auto';
+  let shown = -2;
+
+  function el(tag, cls, text) {
+    const n = document.createElement(tag);
+    n.className = cls;
+    n.textContent = text;
+    return n;
+  }
+  function reveal() {
+    const title = el('h1', '', '');
+    title.append(...['Hoar Cross ', 'Hall'].map(w => el('span', '', w)));
+    words.replaceChildren(title, el('p', 'when', 'One night. Spa hotel. Robe provided.'), el('p', '', 'Scroll down for the details ↓'));
+    document.body.classList.add('shown');
+    for (let i = 0; i < 45; i++) {
+      const s = el('i', 'sequin', '');
+      s.style.left = Math.random() * 100 + 'vw';
+      s.style.animationDuration = 2.5 + Math.random() * 2.5 + 's';
+      s.style.animationDelay = Math.random() * 1.2 + 's';
+      s.onanimationend = () => s.remove();
+      document.body.append(s);
+    }
+  }
+  function arrive() { document.body.classList.add('arrived'); $('spa1').classList.add('in'); }
+  let turns;
+  function takeTurns() { arrive(); turns ??= setInterval(() => $('spa2').classList.toggle('in'), PHOTO_SECONDS * 1000); }
+  // The words follow the film's own clock, so they wait if it pauses or buffers.
+  function tell() {
+    const t = film.currentTime;
+    if (t >= PHOTO) arrive();
+    const now = t >= REVEAL ? LINES.length : LINES.findLastIndex(l => t >= l[0]);
+    if (now === shown) return;
+    shown = now;
+    if (now === LINES.length) reveal();
+    else words.replaceChildren(...(now < 0 ? [] : [el('p', 'line', LINES[now][1])]));
+  }
+  function tick() { tell(); if (!film.paused) requestAnimationFrame(tick); }
+
+  // Phones block sound until the visitor taps, so nothing starts before this.
+  function start() {
+    if (matchMedia('(prefers-reduced-motion:reduce)').matches && shown === -2) film.currentTime = 34.9; // skip the flying
+    film.play().catch(e => { if (e.name !== 'AbortError') giveUp(); });
+    song?.play().catch(() => {});
+  }
+  function giveUp() { film.currentTime = 0; flight.className = 'done'; if (shown !== LINES.length) { shown = LINES.length; reveal(); } takeTurns(); } // no film: still tell him
+
+  film.onplay = () => { flight.className = 'playing'; $('go').setAttribute('aria-label', 'Pause'); requestAnimationFrame(tick); };
+  film.onpause = () => { if (film.ended) return; flight.className = ''; $('go').setAttribute('aria-label', 'Play'); song?.pause(); };
+  film.onended = () => { flight.className = 'done'; $('go').hidden = true; tell(); takeTurns(); }; // the audio carries on
+  film.onerror = giveUp;
+  flight.onclick = () => {
+    if (flight.className === 'done') { if (song) song.paused ? song.play() : song.pause(); }
+    else film.paused ? start() : film.pause();
+  };
+  words.append(el('p', 'line', 'Tap to set off.'));
+}
+</script>
 </body>
 </html>
